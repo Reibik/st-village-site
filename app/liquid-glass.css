@@ -42,6 +42,7 @@
 .cabinet-preview-chip,
 .price-card.tariff-card {
   background:
+    var(--winter-reflections, none),
     linear-gradient(145deg, var(--liquid-glass-reflection), transparent 42%),
     var(--liquid-glass-surface);
   border-color: var(--liquid-glass-border);
@@ -55,6 +56,7 @@
 
 .site-header {
   background:
+    var(--winter-reflections, none),
     linear-gradient(115deg, var(--liquid-glass-reflection), transparent 42%),
     var(--liquid-glass-header);
   border-bottom-color: var(--liquid-glass-border);
@@ -70,8 +72,7 @@
 
 .button-primary {
   background:
-    linear-gradient(175deg, rgba(255, 255, 255, .48), transparent 48%),
-    linear-gradient(120deg, #8be6ff, #38bdf8 52%, #82b4ff);
+    var(--winter-primary, linear-gradient(175deg, rgba(255, 255, 255, .48), transparent 48%), linear-gradient(120deg, #8be6ff, #38bdf8 52%, #82b4ff));
   border-color: rgba(200, 241, 255, .54);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -2px 6px rgba(8, 87, 150, .16), 0 9px 28px rgba(14, 165, 233, .23);
 }
@@ -93,6 +94,7 @@
 
 .price-card.tariff-card {
   background:
+    var(--winter-reflections, none),
     radial-gradient(ellipse at 100% 0, var(--accent-soft), transparent 62%),
     linear-gradient(145deg, var(--liquid-glass-reflection), transparent 40%),
     var(--liquid-glass-surface);
@@ -130,7 +132,7 @@
   .orbital-home .hero .hero-actions .button-secondary {
     min-height: 42px;
     border-color: var(--liquid-glass-border);
-    background: linear-gradient(145deg, var(--liquid-glass-reflection), transparent 42%), var(--liquid-glass-surface);
+    background: var(--winter-reflections, none), linear-gradient(145deg, var(--liquid-glass-reflection), transparent 42%), var(--liquid-glass-surface);
   }
 }
 
@@ -164,4 +166,15 @@
   .price-card.tariff-card { background: Canvas; border-color: CanvasText; box-shadow: none; }
   .button-primary::before,
   .button-secondary::before { display: none; }
+}
+
+/* The public winter layer is mounted only while the visitor allows it. */
+@media (forced-colors: none) {
+  :root:has(.holiday-edges.holiday-winter:not(.holiday-preview .holiday-edges)) {
+    --winter-reflections: linear-gradient(108deg, #70c4ec35, transparent 38%, #e4a95c26 86%, #fff8 100%);
+    --winter-primary: linear-gradient(172deg, #fff9, transparent 56%), linear-gradient(105deg, #c0efff, #78d0fd 66%, #bed2ff);
+  }
+  :root[data-theme="dark"]:has(.holiday-edges.holiday-winter:not(.holiday-preview .holiday-edges)) {
+    --winter-reflections: linear-gradient(108deg, #7bcfff35, transparent 40%, #ffc17a19 87%, #defaff28 100%);
+  }
 }

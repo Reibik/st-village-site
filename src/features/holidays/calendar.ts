@@ -6,7 +6,7 @@ export type HolidayRule = {
 };
 
 export const HOLIDAY_RULES: readonly HolidayRule[] = [
-  { id: "winter", name: "Зимние праздники", start: { month: 12, day: 20 }, end: { month: 1, day: 10 }, theme: "winter", priority: 100, enabled: true },
+  { id: "winter", name: "Зимние праздники", start: { month: 12, day: 1 }, end: { month: 1, day: 10 }, theme: "winter", priority: 100, enabled: true },
   { id: "space", name: "Дни космоса", start: { month: 4, day: 10 }, end: { month: 4, day: 12 }, theme: "space", priority: 80, enabled: true },
   { id: "halloween", name: "Хэллоуин", start: { month: 10, day: 25 }, end: { month: 11, day: 1 }, theme: "halloween", priority: 70, enabled: true },
 ];

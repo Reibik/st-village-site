@@ -37,6 +37,50 @@ async function particlesHaveAnimations(page: import("@playwright/test").Page) {
   return page.locator("[data-holiday-particle]:visible").evaluateAll((nodes) => nodes.some((node) => getComputedStyle(node).animationName !== "none"));
 }
 
+test("New Year orbit starts on December 1 and seasonal glass can be switched off", async ({ page }) => {
+  await prepareHoliday(page, "2026-11-30T21:00:00Z");
+  await page.goto("/");
+  await expect(page.locator(".holiday-hero .winter-orbit")).toBeVisible();
+  await page.goto("/pricing");
+  await expect(page.locator(".holiday-logo .winter-garland")).toBeVisible();
+  const header = page.locator(".site-header");
+  const winterGlass = await header.evaluate((node) => getComputedStyle(node).backgroundImage);
+  await page.getByRole("button", { name: "Праздничное оформление: включено" }).click();
+  await expect(page.locator("[data-holiday-surface]")).toHaveCount(0);
+  await expect.poll(() => header.evaluate((node) => getComputedStyle(node).backgroundImage)).not.toBe(winterGlass);
+});
+
+test("winter snow, garland and button trim stay decorative and respect opt-out", async ({ page }, testInfo) => {
+  await prepareHoliday(page, "2026-12-01T12:00:00Z");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".holiday-hero.holiday-winter")).toBeVisible();
+  const chrome = async () => page.evaluate(() => [
+    [".site-header", "::after"],
+    [".hero-actions .button-primary", "::after"],
+    [".holiday-hero.holiday-winter", "::before"],
+  ].map(([selector, pseudo]) => {
+    const element = document.querySelector(selector);
+    if (!element) return { visible: false };
+    const style = getComputedStyle(element, pseudo);
+    return {
+      visible: style.content !== "none" && style.display !== "none",
+      pointerEvents: style.pointerEvents,
+      animation: style.animationName,
+    };
+  }));
+  await expect.poll(chrome).toEqual(Array(3).fill({ visible: true, pointerEvents: "none", animation: "none" }));
+  await page.screenshot({ path: testInfo.outputPath("new-year-orbit.png") });
+  await page.locator(".hero-actions .button-primary").click({ trial: true });
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect.poll(async () => (await chrome()).some(({ visible }) => visible)).toBe(false);
+  await page.emulateMedia({ forcedColors: "none" });
+  await page.getByRole("button", { name: "Праздничное оформление: включено" }).click();
+  await expect.poll(async () => (await chrome()).some(({ visible }) => visible)).toBe(false);
+  await page.goto("/news");
+  await expect.poll(async () => (await chrome())[0].visible).toBe(false);
+});
+
 test("routes keep public holiday edges and ignore forced theme parameters", async ({ page }) => {
   await prepareHoliday(page);
   for (const path of ["/news", "/pricing", "/status"]) {

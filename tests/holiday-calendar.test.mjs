@@ -6,6 +6,7 @@ import { canPreviewHolidays, getHolidayScope, parseHolidayPreference } from "../
 for (const [date, theme] of [
   ["2026-10-24T20:59:59Z", null], ["2026-10-24T21:00:00Z", "halloween"],
   ["2026-11-01T20:59:59Z", "halloween"], ["2026-11-01T21:00:00Z", null],
+  ["2026-11-30T20:59:59Z", null], ["2026-11-30T21:00:00Z", "winter"],
   ["2026-12-19T21:00:00Z", "winter"], ["2026-12-31T21:00:00Z", "winter"],
   ["2027-01-10T20:59:59Z", "winter"], ["2027-01-10T21:00:00Z", null],
   ["2026-04-09T20:59:59Z", null], ["2026-04-09T21:00:00Z", "space"],

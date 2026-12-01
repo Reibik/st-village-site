@@ -13,13 +13,30 @@ function Symbol({ kind }: { kind: "snow" | "star" | "pumpkin" | "satellite" }) {
 
 const heroPoints = [[77, 17], [13, 30], [83, 54], [25, 13], [52, 8], [7, 59]] as const;
 
+const winterOrbit = <svg className="winter-orbit" viewBox="0 0 400 400" fill="none" focusable="false">
+  <circle className="winter-orbit-rim" cx="200" cy="200" r="177" />
+  <circle className="winter-orbit-trace" cx="200" cy="200" r="185" />
+  <path className="winter-orbit-ice" d="M37 134A176 176 0 0 1 199 24M368 251A176 176 0 0 1 212 376" />
+  <path className="winter-orbit-gold" d="M252 32a176 176 0 0 1 117 117M35 263a176 176 0 0 0 73 87" />
+  <path className="winter-orbit-gold" d="M247 20v17m-8.5-8.5h17M109 341v19m-9.5-9.5h19" />
+  <circle className="winter-bulb" cx="369" cy="149" r="3" />
+  <circle className="winter-bulb" cx="35" cy="263" r="3" />
+</svg>;
+
+const winterGarland = <svg className="winter-garland" viewBox="0 0 64 24" focusable="false">
+  <path d="M2 4Q32 24 62 4" fill="none" stroke="currentColor" />
+  <path d="M8 7v3m12 2v3m12-1v3m12-5v3m12-8v3" fill="none" stroke="currentColor" />
+  <g fill="currentColor"><circle cx="8" cy="11" r="2" /><circle cx="32" cy="18" r="2" /><circle cx="56" cy="11" r="2" /></g>
+  <g className="winter-bulb"><circle cx="20" cy="16" r="2.3" /><circle cx="44" cy="16" r="2.3" /></g>
+</svg>;
+
 export function HolidayScene({ theme, surface, paused }: { theme: HolidayTheme; surface: "logo" | "hero" | "edges"; paused: boolean }) {
   if (surface !== "logo") {
     const count = surface === "hero" ? 6 : 12;
     return <div className={`holiday-scene holiday-${theme} holiday-${surface}`} data-holiday-theme={theme} data-holiday-surface={surface} data-paused={paused} aria-hidden="true">
-      {surface === "hero" && <span className="holiday-halo" />}
+      {surface === "hero" && (theme === "winter" ? winterOrbit : <span className="holiday-halo" />)}
       {Array.from({ length: count }, (_, index) => {
-        const kind = theme === "winter" ? "snow" : theme === "space" ? (surface === "hero" && index === 0 ? "satellite" : "star") : index % 3 === 0 ? "pumpkin" : "star";
+        const kind = theme === "winter" ? (surface === "hero" && index % 3 === 0 ? "star" : "snow") : theme === "space" ? (surface === "hero" && index === 0 ? "satellite" : "star") : index % 3 === 0 ? "pumpkin" : "star";
         const point = surface === "hero" ? heroPoints[index] : null;
         const style = { "--holiday-x": `${point?.[0] ?? 0}%`, "--holiday-y": `${point?.[1] ?? 8 + Math.floor(index / 2) * 14}%`, "--holiday-delay": `${-index * 1.7}s`, "--holiday-duration": `${14 + index % 4 * 3}s` } as CSSProperties;
         return <span key={index} className={`holiday-particle holiday-symbol-${kind} ${index < (surface === "hero" ? 4 : 2) ? "holiday-mobile" : ""} ${index % 2 ? "holiday-right" : "holiday-left"}`} style={style} data-holiday-particle="" ><Symbol kind={kind} /></span>;
@@ -27,6 +44,6 @@ export function HolidayScene({ theme, surface, paused }: { theme: HolidayTheme; 
     </div>;
   }
   return <span className={`holiday-scene holiday-${theme} holiday-logo`} data-holiday-theme={theme} data-holiday-surface={surface} data-paused={paused} aria-hidden="true">
-    {theme === "winter" ? <svg viewBox="0 0 64 24" focusable="false"><path d="M2 4Q32 30 62 4" fill="none" stroke="currentColor" strokeWidth="1" />{[8,20,32,44,56].map((x, i) => <circle key={x} cx={x} cy={i === 0 || i === 4 ? 8 : i === 2 ? 16 : 13} r="2" fill="currentColor" />)}</svg> : <Symbol kind={theme === "space" ? "star" : "pumpkin"} />}
+    {theme === "winter" ? winterGarland : <Symbol kind={theme === "space" ? "star" : "pumpkin"} />}
   </span>;
 }

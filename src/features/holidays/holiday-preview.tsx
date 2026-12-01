@@ -26,6 +26,6 @@ export function HolidayPreview() {
         {theme && <HolidayBoundary resetKey={theme}><HolidayScene theme={theme} surface="hero" paused={!visible} /></HolidayBoundary>}
       </div>
     </div>
-    <p className="holiday-preview-intro">Автоматически: зима — 20 декабря–10 января · космос — 10–12 апреля · Хэллоуин — 25 октября–1 ноября. Часовой пояс — Москва. Уменьшение движения и высокая контрастность учитываются и здесь.</p>
+    <p className="holiday-preview-intro">Автоматически: зима — 1 декабря–10 января · космос — 10–12 апреля · Хэллоуин — 25 октября–1 ноября. Часовой пояс — Москва. Уменьшение движения и высокая контрастность учитываются и здесь.</p>
   </section>;
 }

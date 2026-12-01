@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function prepare(page: Page) {
-  await page.clock.setFixedTime(new Date("2026-10-18T12:00:00Z"));
+async function prepare(page: Page, date = "2026-10-18T12:00:00Z") {
+  await page.clock.setFixedTime(new Date(date));
   await page.addInitScript(() => localStorage.setItem("st-theme", "dark"));
   await page.route("https://code.jivo.ru/**", (route) => route.abort());
   await page.route("**/api/news?**", (route) => route.fulfill({ json: { posts: [], hasMore: false, nextBefore: null } }));
@@ -13,10 +13,27 @@ async function prepare(page: Page) {
         { days: 30, label: "1 месяц", priceKopeks: 15000, originalPriceKopeks: null, discountPercent: null },
         { days: 90, label: "3 месяца", priceKopeks: 40000, originalPriceKopeks: null, discountPercent: null },
       ],
+    }, {
+      id: 2, name: "Семейный", description: "Для семьи", trafficLimitGb: 200, deviceLimit: 5,
+      periods: [{ days: 30, label: "1 месяц", priceKopeks: 25000, originalPriceKopeks: null, discountPercent: null }],
     }],
   } }));
   await page.route("**/api/version**", (route) => route.fulfill({ json: { version: "1.4.0", updateAvailable: false } }));
 }
+
+test("зимние отражения сохраняют акцент рекомендованного тарифа", async ({ page }) => {
+  await prepare(page, "2026-12-01T12:00:00Z");
+  await page.goto("/pricing");
+  await expect(page.locator(".holiday-edges.holiday-winter")).toBeVisible();
+  const card = page.locator(".tariff-card.price-card-featured");
+  await expect(card).toBeVisible();
+  const border = () => card.evaluate((element) => getComputedStyle(element).borderTopColor);
+  const winterBorder = await border();
+  await expect(card).toHaveCSS("background-image", /radial-gradient/);
+  await page.getByRole("button", { name: "Праздничное оформление: включено" }).click();
+  await expect(page.locator(".holiday-edges")).toHaveCount(0);
+  expect(await border()).toBe(winterBorder);
+});
 
 test("стеклянные поверхности не размывают текст и не перехватывают кнопки в обеих темах", async ({ page }) => {
   await prepare(page);
@@ -83,7 +100,7 @@ test("уменьшенная прозрачность и движение отк
     { name: "prefers-reduced-motion", value: "reduce" },
   ] });
   await page.goto("/");
-  await expect(page.locator(".tariff-card")).toBeVisible();
+  await expect(page.locator(".tariff-card").first()).toBeVisible();
   for (const selector of [".site-header", ".tariff-card", ".cabinet-preview-frame"]) {
     expect(await page.locator(selector).first().evaluate((element) => getComputedStyle(element).backdropFilter)).toBe("none");
   }
@@ -97,7 +114,7 @@ test("уменьшенная прозрачность и движение отк
 test("без улучшения backdrop-filter поверхность остаётся непрозрачной и читаемой", async ({ page }) => {
   await prepare(page);
   await page.goto("/");
-  await expect(page.locator(".tariff-card")).toBeVisible();
+  await expect(page.locator(".tariff-card").first()).toBeVisible();
   const removed = await page.evaluate(() => {
     let removed = 0;
     for (const sheet of Array.from(document.styleSheets)) {

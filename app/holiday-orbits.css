@@ -1,5 +1,68 @@
 .holiday-scene { pointer-events: none; user-select: none; color: #87dcf5; }
-.holiday-winter { --holiday-color: #8ddff3; color: var(--holiday-color); }
+.holiday-winter { --holiday-color: #a7eaff; --winter-gold: #ffcd8b; color: var(--holiday-color); }
+.holiday-hero.holiday-winter { border-radius: 0; }
+.winter-orbit { position: absolute; inset: 0; margin: auto; width: min(100%, 520px); height: 100%; }
+.winter-orbit-rim { stroke: currentColor; stroke-width: 6; opacity: .16; }
+.winter-orbit-trace { stroke: currentColor; stroke-width: .8; stroke-dasharray: 1 5; opacity: .55; }
+.winter-orbit-ice { stroke: currentColor; stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 0 5px currentColor); }
+.winter-orbit-gold { stroke: var(--winter-gold); stroke-width: 1.4; stroke-linecap: round; }
+.winter-bulb { fill: var(--winter-gold); filter: drop-shadow(0 0 3px var(--winter-gold)); }
+.holiday-winter .holiday-symbol-star { color: var(--winter-gold); }
+:root[data-theme="light"] .holiday-winter { --winter-gold: #9c5b19; }
+
+@media (forced-colors: none) {
+  .holiday-hero.holiday-winter::before {
+    content: "";
+    position: absolute;
+    inset: 3% 2%;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 12px 19px, currentColor 0 1px, transparent 2px) 0 0 / 89px 67px,
+      radial-gradient(circle at 24px 12px, currentColor 0 .7px, transparent 1.5px) 17px 26px / 53px 49px,
+      radial-gradient(circle at 24px 26px, var(--winter-gold) 0 1px, transparent 2px) 0 0 / 157px 113px;
+    mask-image: radial-gradient(ellipse at center, transparent 0 38%, #000 62%, transparent 92%);
+    opacity: .53;
+  }
+
+  /* Keyed to the actual winter scene, never to the isolated preview. */
+  :where(:root:has(.holiday-edges.holiday-winter:not(.holiday-preview .holiday-edges))) .site-header::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 16px;
+    pointer-events: none;
+    background: url("/winter-garland.svg") repeat-x center top / 120px 16px;
+  }
+
+  :where(:root:has(.holiday-edges.holiday-winter:not(.holiday-preview .holiday-edges))) .button:is(.button-primary, .button-secondary)::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: inherit;
+    pointer-events: none;
+    border: 1px dashed #cfe7f3;
+    opacity: .78;
+  }
+
+  @supports (mask-composite: exclude) {
+    :where(:root:has(.holiday-edges.holiday-winter:not(.holiday-preview .holiday-edges))) .button:is(.button-primary, .button-secondary)::after {
+      border: 0;
+      padding: 1px;
+      background: repeating-linear-gradient(116deg, #eafaff 0 2px, #79a6bc 2px 3px, transparent 3px 4px, #ffe2a6 4px 5px, transparent 5px 8px);
+      mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+      mask-clip: content-box, border-box;
+      mask-composite: exclude;
+    }
+  }
+
+  @media (max-width: 680px) {
+    :where(:root:has(.holiday-edges.holiday-winter:not(.holiday-preview .holiday-edges))) .site-header::after {
+      height: 12px;
+      background-size: 90px 12px;
+    }
+  }
+}
 .holiday-space { --holiday-color: #9f9bff; color: var(--holiday-color); }
 .holiday-halloween { --holiday-color: #f4b970; color: var(--holiday-color); }
 .site-header .brand { position: relative; }

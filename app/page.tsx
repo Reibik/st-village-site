@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { HolidayHeroAccent } from "@/src/features/holidays/holiday-surfaces";
+import { NewYearCountdown } from "@/src/features/holidays/new-year-countdown";
 import { CtaPanel } from "@/src/components/cta-panel";
 import { CountryFlag } from "@/src/components/country-flag";
 import { FaqList } from "@/src/components/faq-list";
@@ -55,6 +56,7 @@ export default function Home() {
       </div>
     </section>
 
+    <NewYearCountdown />
     <PlatformStrip />
     <div className="section-shell orbit-proof"><a href="/status"><span aria-hidden="true">◎</span> Открытый мониторинг</a><a href="/connect"><span aria-hidden="true">↗</span> Инструкции для 6 платформ</a><a href="/support"><span aria-hidden="true">◇</span> Поддержка рядом</a></div>
 

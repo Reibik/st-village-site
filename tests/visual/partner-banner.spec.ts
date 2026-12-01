@@ -3,7 +3,6 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 async function prepare(page: Page) {
   await page.clock.setFixedTime(new Date("2026-10-18T12:00:00Z"));
   await page.addInitScript(() => localStorage.setItem("st-theme", "dark"));
-  await page.route("https://code.jivo.ru/**", (route) => route.abort());
   await page.route("**/api/news?**", (route) => route.fulfill({ json: { posts: [], hasMore: false, nextBefore: null } }));
   await page.route("**/api/live-status", (route) => route.fulfill({ status: 503, json: {} }));
   await page.route("**/api/pricing", (route) => route.fulfill({ status: 503, json: {} }));

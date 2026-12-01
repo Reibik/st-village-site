@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="12" viewBox="0 0 216 12" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="snow" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f8fdff"/>
+      <stop offset="1" stop-color="#a8d7f0"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#e0f6ff" stop-opacity="0"/>
+      <stop offset=".18" stop-color="#e0f6ff"/>
+      <stop offset=".76" stop-color="#c5eaff"/>
+      <stop offset="1" stop-color="#c5eaff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0h216v.6c-13 .4-18 2-29 1.8-11 0-19 2-32 1.8-12-.2-14 3.8-25 3.8-9 0-13-3-24-2.8-11 .2-15 4.8-27 4.8-13 0-16-3.6-26-3.6-9 0-13 2.4-22 1.5C19 7 11 2.2 0 .6Z" fill="url(#snow)"/>
+  <path d="M0 .6c15 0 19 2.2 37 2.2S60 1.2 75 1.5s20 1.9 34 1.6 23-1.6 38-1.5 31 1 43 .2L216 .6" fill="none" stroke="url(#rim)" stroke-linecap="round"/>
+  <circle cx="92" cy="10.8" r="1" fill="#d0edff"/>
+  <circle cx="146" cy="8.5" r=".75" fill="#d0edff"/>
+</svg>

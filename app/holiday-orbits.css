@@ -25,6 +25,27 @@
   }
 
   /* Keyed to the actual winter scene, never to the isolated preview. */
+  :where(:root:has(.holiday-edges.holiday-winter:not(.holiday-preview .holiday-edges))) :where(.hero-trial, .partner-banner-panel, .news-teaser) {
+    position: relative;
+  }
+
+  :where(:root:has(.holiday-edges.holiday-winter:not(.holiday-preview .holiday-edges))) :where(.hero-trial, .partner-banner-panel, .step-card, .network-showcase, .tariff-card, .news-teaser, .telegram-post-card)::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 17px;
+    inline-size: min(216px, 60%);
+    block-size: 12px;
+    z-index: 1;
+    pointer-events: none;
+    background: url("/winter-snowcap.svg") no-repeat center / 100% 100%;
+    filter: drop-shadow(0 1px 2px #6aa9cb60);
+  }
+
+  :where(:root:has(.holiday-edges.holiday-winter:not(.holiday-preview .holiday-edges))) .tariff-card.price-card-featured::after {
+    max-inline-size: max(0px, calc(100% - 158px));
+  }
+
   :where(:root:has(.holiday-edges.holiday-winter:not(.holiday-preview .holiday-edges))) .site-header::after {
     content: "";
     position: absolute;

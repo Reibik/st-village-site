@@ -5,8 +5,8 @@ const server = (id: string, countryCode: string, name: string, members = 1) => (
 const summary = { status: "operational", generatedAt, refreshAfterSeconds: 60, totals: { online: 3, total: 3, maintenance: 0, uptime30: 99.9, averageLatencyMs: 80 }, incidents: [], servers: [server("al", "AL", "Албания"), server("de", "DE", "Германия"), server("auto", "CH", "Авто выбор", 6)] };
 const post = (id: string, html = `<h3>Новость ${id}</h3><p>Новые возможности ST VILLAGE. Подробности в полной публикации.</p>`) => ({ id, html, url: `https://t.me/exitcloud_vpn/${id}`, images: [], attachments: [], poll: null, publishedAt: generatedAt, views: "10", buttons: [], unsupported: false, source: "bot" });
 
-async function prepare(page: Page) {
-  await page.clock.install({ time: new Date(generatedAt) });
+async function prepare(page: Page, date = generatedAt) {
+  await page.clock.install({ time: new Date(date) });
   await page.addInitScript(() => localStorage.setItem("st-theme", "dark"));
   await page.route("**/api/live-status", (route) => route.fulfill({ json: summary }));
   await page.route("**/api/news?**", (route) => route.fulfill({ json: { posts: [post("3"), post("2"), post("1")], hasMore: false, nextBefore: null } }));
@@ -17,6 +17,31 @@ async function prepare(page: Page) {
   ] } }));
   await page.route("**/api/version", (route) => route.fulfill({ json: { version: "1.4.0", updateAvailable: false } }));
 }
+
+test("snow rests on home panels, tariffs and news only in winter mode", async ({ page }, testInfo) => {
+  await prepare(page, "2026-12-01T12:00:00Z");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const snow = (selector: string) => page.locator(selector).first().evaluate((element) => {
+    const style = getComputedStyle(element, "::after");
+    return { shown: style.content !== "none", interactive: style.pointerEvents !== "none", height: parseFloat(style.height) };
+  });
+  await page.goto("/");
+  for (const selector of [".hero-trial", ".partner-banner-panel", ".step-card", ".network-showcase", ".tariff-card", ".news-teaser"]) {
+    await expect(page.locator(selector).first()).toBeVisible();
+    await expect.poll(() => snow(selector), { message: selector }).toEqual({ shown: true, interactive: false, height: 12 });
+  }
+  await page.locator(".tariff-card").first().getByRole("button", { name: "3 месяца" }).click();
+  await expect(page.locator(".tariff-price").first()).toContainText("400");
+  await page.locator(".step-card").first().screenshot({ path: testInfo.outputPath("snow-on-card.png") });
+  await page.goto("/news");
+  await expect(page.locator(".telegram-post-card").first()).toBeVisible();
+  await expect.poll(() => snow(".telegram-post-card")).toEqual({ shown: true, interactive: false, height: 12 });
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect.poll(async () => (await snow(".telegram-post-card")).shown).toBe(false);
+  await page.emulateMedia({ forcedColors: "none" });
+  await page.getByRole("button", { name: "Праздничное оформление: включено" }).click();
+  await expect.poll(async () => (await snow(".telegram-post-card")).shown).toBe(false);
+});
 
 test("главная: реальные страны, две новости и выбор периода", async ({ page }) => {
   await prepare(page);
